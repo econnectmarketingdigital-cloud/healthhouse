@@ -16,7 +16,9 @@ const supabase = (supabaseUrl && supabaseServiceKey)
 
 const BUCKET_NAME = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
 
+let bucketChecked = false;
 async function ensureBucket() {
+  if (bucketChecked) return;
   if (!supabase) {
     console.warn('[Upload] ⚠️ SUPABASE_URL / SUPABASE_SERVICE_KEY não configurados no .env.');
     return;
@@ -32,11 +34,11 @@ async function ensureBucket() {
     } else if (!error) {
       console.log(`[Upload] ✅ Bucket '${BUCKET_NAME}' já existe no Supabase.`);
     }
+    bucketChecked = true;
   } catch (err) {
     console.error('[Upload] ❌ Erro ao verificar bucket:', err.message);
   }
 }
-ensureBucket();
 
 router.post('/', authenticateToken, async (req, res) => {
   const db = getDb();
@@ -44,6 +46,7 @@ router.post('/', authenticateToken, async (req, res) => {
     if (!supabase) {
       return res.status(500).json({ success: false, error: 'Supabase Storage não configurado no .env' });
     }
+    await ensureBucket();
 
     const { image, type = 'wallpaper' } = req.body;
     if (!image) {

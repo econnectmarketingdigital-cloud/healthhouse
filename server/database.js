@@ -5,7 +5,9 @@ const poolConfig = process.env.DATABASE_URL
   ? {
       connectionString: process.env.DATABASE_URL,
       ssl: { rejectUnauthorized: false },
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 10000,
+      max: process.env.VERCEL ? 3 : 10
     }
   : {
       host: process.env.DB_HOST || 'aws-1-us-east-1.pooler.supabase.com',
@@ -14,10 +16,16 @@ const poolConfig = process.env.DATABASE_URL
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       ssl: { rejectUnauthorized: false },
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 10000,
+      max: process.env.VERCEL ? 3 : 10
     };
 
 const pool = new pg.Pool(poolConfig);
+
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle PostgreSQL client:', err.message);
+});
 
 const convertSql = (sql) => {
   let count = 1;
