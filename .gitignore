@@ -11,3 +11,4 @@ server/.env
 *.db
 crm_local.sqlite
 *.log
+server/scripts/
