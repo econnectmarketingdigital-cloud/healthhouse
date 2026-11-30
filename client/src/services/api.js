@@ -1,6 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}/api`
-  : '/api';
+const rawBaseUrl = (import.meta.env.VITE_API_URL || '').trim();
+const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, '').replace(/\/api\/?$/i, '');
+const API_URL = cleanBaseUrl ? `${cleanBaseUrl}/api` : '/api';
 
 const fetchWithAuth = async (endpoint, options = {}) => {
   const token = localStorage.getItem('@CRM_Token');

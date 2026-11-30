@@ -22,6 +22,17 @@ const app = express();
 app.use(cors());
 app.options('*', cors());
 
+// Garante headers CORS em todas as requisições (incluindo preflight e erros)
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 // Parser tolerante para webhooks do Make (aceita quebras de linha dentro de strings JSON)
 app.use('/api/webhooks', express.text({ type: '*/*', limit: '50mb' }), (req, res, next) => {
   if (typeof req.body === 'string' && req.body.trim()) {
